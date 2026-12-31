@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PuzzleArt – Gioco di Puzzle</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --panel-bg: rgba(30, 41, 59, 0.85);
+      --panel-border: rgba(51, 65, 85, 0.75);
+      --surface-bg: rgba(15, 23, 42, 0.82);
+      --surface-border: rgba(51, 65, 85, 0.9);
+      --btn-bg: rgba(30, 41, 59, 0.92);
+      --btn-hover: rgba(51, 65, 85, 0.95);
+      --btn-text: #f1f5f9;
+      --btn-border: rgba(51, 65, 85, 0.75);
+      --toggle-active-bg: #f8fafc;
+      --toggle-active-text: #0f172a;
+      --toggle-active-border: #ffffff;
+      --toggle-dot-active: #059669;
+      --accent-bg: #ea580c;
+      --accent-bg-end: #c2410c;
+      --accent-border: #fb923c;
+      --chip-bg: rgba(15, 23, 42, 0.9);
+      --chip-text: #e2e8f0;
+      --header-bg: rgba(15, 23, 42, 0.92);
+      --progress-text: #6ee7b7;
+      --toast-bg: rgba(15, 23, 42, 0.92);
+      --toast-text: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .theme-panel {
+      background-color: var(--panel-bg);
+      border-color: var(--panel-border);
+      color: var(--text);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .theme-surface {
+      background-color: var(--surface-bg);
+      border-color: var(--surface-border);
+      color: var(--text);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .theme-text {
+      color: var(--text);
+    }
+
+    .theme-muted {
+      color: var(--text-muted);
+    }
+
+    .theme-header {
+      background-color: var(--header-bg);
+      border-color: var(--panel-border);
+      color: var(--text);
+    }
+
+    .theme-btn {
+      background-color: var(--btn-bg);
+      border-color: var(--btn-border);
+      color: var(--btn-text);
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+
+    .theme-btn:hover {
+      background-color: var(--btn-hover);
+    }
+
+    .theme-chip {
+      background-color: var(--chip-bg);
+      border-color: var(--panel-border);
+      color: var(--chip-text);
+    }
+
+    .theme-chip:hover {
+      background-color: var(--btn-hover);
+    }
+
+    .theme-input {
+      background-color: var(--surface-bg);
+      border-color: var(--panel-border);
+      color: var(--text);
+    }
+
+    .theme-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.85;
+    }
+
+    .theme-progress {
+      background-color: var(--btn-bg);
+      border-color: var(--panel-border);
+      color: var(--progress-text);
+    }
+
+    .theme-toast {
+      background-color: var(--toast-bg);
+      border-color: var(--panel-border);
+      color: var(--toast-text);
+    }
+
+    #gameCanvas {
+      touch-action: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #gameCanvas.dragging {
+      cursor: grabbing;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 80;
+    }
+
+    .theme-swatch {
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .theme-swatch.selected {
+      transform: scale(1.14);
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #f97316;
+    }
+
+    .tab-btn {
+      color: var(--text-muted);
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent-bg);
+      color: #ffffff;
+    }
+
+    .diff-btn {
+      background-color: var(--surface-bg);
+      border-color: var(--panel-border);
+      color: var(--text);
+    }
+
+    .diff-btn.selected {
+      background: linear-gradient(135deg, var(--accent-bg), var(--accent-bg-end));
+      color: #ffffff;
+      border-color: var(--accent-border);
+    }
+
+    .gallery-thumb.selected,
+    .web-thumb.selected {
+      outline: 3px solid #f97316;
+      outline-offset: 2px;
+    }
+
+    .tool-active {
+      background-color: var(--toggle-active-bg) !important;
+      border-color: var(--toggle-active-border) !important;
+      color: var(--toggle-active-text) !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+    }
+
+    .diff-btn {
+      background-color: var(--surface-bg);
+      border-color: var(--panel-border);
+      color: var(--text);
+    }
+
+    .diff-btn.selected {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      border-color: #fb923c;
+    }
+
+    .gallery-thumb.selected,
+    .web-thumb.selected {
+      outline: 3px solid #f97316;
+      outline-offset: 2px;
+    }
+
+    .toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .toggle-btn .toggle-dot {
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 9999px;
+      background-color: currentColor;
+      opacity: 0.32;
+      transition: opacity 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .toggle-btn.is-active {
+      background-color: var(--toggle-active-bg) !important;
+      border-color: var(--toggle-active-border) !important;
+      color: var(--toggle-active-text) !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+    }
+
+    .toggle-btn.is-active .toggle-dot {
+      background-color: var(--toggle-dot-active);
+      opacity: 1;
+      transform: scale(1.1);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .animate-fade-up {
+      animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- ==================== SCHERMATA MENU ==================== -->
+  <div id="menuScreen" class="flex-1 w-full max-w-5xl mx-auto p-3 sm:p-5 flex flex-col gap-3.5 animate-fade-up">
+    <!-- Header Pulito -->
+    <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img
+          src="icon.png"
+          alt="PuzzleArt Logo"
+          class="w-12 h-12 rounded-xl shadow-md object-cover shrink-0 border border-white/15"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+        />
+        <div class="hidden w-12 h-12 rounded-xl shadow-md shrink-0 bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center border border-white/20" aria-label="PuzzleArt Logo">
+          <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4c-1.1 0-2 .9-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20c0 1.1.9 2 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17c1.1 0 2-.9 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="theme-text text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Puzzle<span class="text-orange-500">Art</span>
+          </h1>
+          <p id="headerSubtitle" class="theme-muted text-xs sm:text-sm mt-0.5">
+            Rilassati e componi il tuo puzzle preferito
+          </p>
+        </div>
+      </div>
+
+      <!-- Selettore 5 temi colore -->
+      <div class="theme-panel inline-flex items-center gap-2 px-3 py-2 rounded-2xl border self-start sm:self-auto" title="Colore sfondo tavolo">
+        <span class="theme-muted text-xs font-semibold mr-1">Sfondo</span>
+        <button type="button" data-theme="notte" aria-label="Notte" title="Notte" class="theme-swatch w-6 h-6 rounded-full border border-white/30" style="background:#0f172a"></button>
+        <button type="button" data-theme="ardesia" aria-label="Ardesia" title="Ardesia" class="theme-swatch w-6 h-6 rounded-full border border-white/30" style="background:#334155"></button>
+        <button type="button" data-theme="tappetino" aria-label="Tappetino" title="Tappetino" class="theme-swatch w-6 h-6 rounded-full border border-white/30" style="background:#14532d"></button>
+        <button type="button" data-theme="sabbia" aria-label="Sabbia" title="Sabbia" class="theme-swatch w-6 h-6 rounded-full border border-slate-500/40" style="background:#d6c7b2"></button>
+        <button type="button" data-theme="chiaro" aria-label="Chiaro" title="Chiaro" class="theme-swatch w-6 h-6 rounded-full border border-slate-500/40" style="background:#f1f5f9"></button>
+      </div>
+    </header>
+
+    <!-- Card Continua Partita (IndexedDB) -->
+    <section id="resumeCard" class="hidden rounded-3xl bg-emerald-950/75 border border-emerald-500/40 p-4 sm:p-5 shadow-xl">
+      <div class="flex flex-col sm:flex-row items-center gap-4">
+        <img id="resumeThumb" alt="Anteprima partita salvata" class="w-20 h-20 rounded-2xl object-cover border border-emerald-400/50 shrink-0" />
+        <div class="flex-1 text-center sm:text-left min-w-0">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-300">Partita salvata</div>
+          <h2 class="text-lg font-bold text-white mt-0.5">Continua partita</h2>
+          <p id="resumeStatsText" class="text-sm text-emerald-100/90 tabular-nums mt-0.5">0% · 0/0 pezzi</p>
+          <div class="w-full max-w-md h-2 rounded-full bg-slate-900/70 overflow-hidden mt-2 mx-auto sm:mx-0">
+            <div id="resumeProgressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+          <button id="resumeBtn" type="button" class="flex-1 sm:flex-none px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm active:scale-95 transition">
+            Riprendi
+          </button>
+          <button id="deleteSaveBtn" type="button" class="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white font-semibold text-sm border border-slate-700 active:scale-95 transition">
+            Elimina
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pannello Configurazione -->
+    <main class="theme-panel rounded-3xl backdrop-blur border p-4 sm:p-5 shadow-2xl space-y-4">
+      <!-- 1. Immagine -->
+      <section>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
+          <h2 class="theme-text text-base sm:text-lg font-bold flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-orange-500/20 text-orange-500 border border-orange-500/40 inline-flex items-center justify-center text-xs font-extrabold">1</span>
+            Scegli l'immagine
+          </h2>
+
+          <div class="theme-surface inline-flex flex-wrap gap-1.5 p-1 rounded-2xl border">
+            <button type="button" data-tab="gallery" class="tab-btn active px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition">
+              Galleria
+            </button>
+            <button type="button" data-tab="upload" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition">
+              Carica foto
+            </button>
+            <button type="button" data-tab="search" class="tab-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition">
+              Cerca online
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab Galleria -->
+        <div id="tab-gallery" class="tab-panel">
+          <div id="galleryGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
+        </div>
+
+        <!-- Tab Carica Foto -->
+        <div id="tab-upload" class="tab-panel hidden">
+          <label for="imageUpload" class="theme-surface flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-dashed hover:border-orange-400 cursor-pointer transition text-center">
+            <div class="w-10 h-10 rounded-2xl bg-orange-500/20 text-orange-500 flex items-center justify-center mb-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+            </div>
+            <p class="theme-text text-sm font-bold">Tocca per selezionare una foto dal dispositivo</p>
+            <p class="theme-muted text-xs mt-0.5">JPG, PNG o WEBP</p>
+          </label>
+          <input id="imageUpload" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <!-- Tab Cerca Online -->
+        <div id="tab-search" class="tab-panel hidden space-y-2.5">
+          <form id="webSearchForm" class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="webSearchInput"
+              type="text"
+              placeholder="Cerca es. mongolfiere, dolomiti, gatti..."
+              class="theme-input flex-1 px-4 py-2.5 rounded-2xl border text-sm focus:outline-none focus:border-orange-400"
+            />
+            <button type="submit" class="px-5 py-2.5 rounded-2xl bg-orange-500 hover:bg-orange-400 text-white font-bold text-sm active:scale-95 transition shrink-0">
+              Cerca
+            </button>
+          </form>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="theme-muted text-xs font-semibold">Suggerimenti:</span>
+            <button type="button" data-query="hot air balloon" data-label="Mongolfiere" class="quick-chip theme-chip px-3 py-1 rounded-full border text-xs font-semibold transition">Mongolfiere</button>
+            <button type="button" data-query="dolomites" data-label="Dolomiti" class="quick-chip theme-chip px-3 py-1 rounded-full border text-xs font-semibold transition">Dolomiti</button>
+            <button type="button" data-query="cat portrait" data-label="Gatti" class="quick-chip theme-chip px-3 py-1 rounded-full border text-xs font-semibold transition">Gatti</button>
+            <button type="button" data-query="flowers garden" data-label="Fiori" class="quick-chip theme-chip px-3 py-1 rounded-full border text-xs font-semibold transition">Fiori</button>
+            <button type="button" data-query="nebula galaxy" data-label="Spazio" class="quick-chip theme-chip px-3 py-1 rounded-full border text-xs font-semibold transition">Spazio</button>
+          </div>
+
+          <div id="webSearchStatus" class="hidden theme-surface theme-muted text-xs sm:text-sm border rounded-2xl p-2.5"></div>
+          <div id="webResultsGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5 max-h-52 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Anteprima immagine attiva -->
+        <div class="theme-surface mt-3 flex items-center gap-3 p-2.5 rounded-2xl border">
+          <img id="selectedPreviewImg" alt="Anteprima immagine attiva" class="w-11 h-11 rounded-xl object-cover border border-slate-500/40 shrink-0" />
+          <div class="min-w-0">
+            <div class="text-[11px] uppercase tracking-wider font-bold text-orange-500">Immagine selezionata</div>
+            <div id="selectedPreviewName" class="theme-text text-sm font-bold truncate">Mongolfiere</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Difficoltà -->
+      <section>
+        <h2 class="theme-text text-base sm:text-lg font-bold flex items-center gap-2 mb-2.5">
+          <span class="w-6 h-6 rounded-full bg-orange-500/20 text-orange-500 border border-orange-500/40 inline-flex items-center justify-center text-xs font-extrabold">2</span>
+          Numero di pezzi
+        </h2>
+
+        <div id="difficultyGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          <button type="button" data-cols="3" data-rows="3" class="diff-btn p-2.5 rounded-2xl border text-center hover:border-orange-400 transition">
+            <div class="text-base sm:text-lg font-extrabold">9</div>
+            <div class="text-[11px] opacity-80">3×3</div>
+          </button>
+          <button type="button" data-cols="4" data-rows="4" class="diff-btn selected p-2.5 rounded-2xl border text-center hover:border-orange-400 transition">
+            <div class="text-base sm:text-lg font-extrabold">16</div>
+            <div class="text-[11px] opacity-80">4×4</div>
+          </button>
+          <button type="button" data-cols="6" data-rows="6" class="diff-btn p-2.5 rounded-2xl border text-center hover:border-orange-400 transition">
+            <div class="text-base sm:text-lg font-extrabold">36</div>
+            <div class="text-[11px] opacity-80">6×6</div>
+          </button>
+          <button type="button" data-cols="8" data-rows="8" class="diff-btn p-2.5 rounded-2xl border text-center hover:border-orange-400 transition">
+            <div class="text-base sm:text-lg font-extrabold">64</div>
+            <div class="text-[11px] opacity-80">8×8</div>
+          </button>
+          <button type="button" data-cols="12" data-rows="11" class="diff-btn p-2.5 rounded-2xl border text-center hover:border-orange-400 transition">
+            <div class="text-base sm:text-lg font-extrabold">132</div>
+            <div class="text-[11px] opacity-80">12×11</div>
+          </button>
+          <button type="button" data-cols="16" data-rows="16" class="diff-btn p-2.5 rounded-2xl border text-center hover:border-orange-400 transition">
+            <div class="text-base sm:text-lg font-extrabold">256</div>
+            <div class="text-[11px] opacity-80">16×16</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Bottone Avvio -->
+      <div class="pt-1 flex justify-end">
+        <button id="startGameBtn" type="button" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-white font-extrabold text-base shadow-xl active:scale-95 transition flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          Inizia Puzzle
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== SCHERMATA DI GIOCO ==================== -->
+  <div id="gameScreen" class="hidden flex-col h-screen w-screen overflow-hidden">
+    <!-- Toolbar compatta -->
+    <header class="theme-header shrink-0 backdrop-blur border-b px-2.5 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-20">
+      <div class="flex items-center gap-2">
+        <img
+          src="icon.png"
+          alt="PuzzleArt"
+          class="w-7 h-7 rounded-lg shadow-sm object-cover shrink-0 border border-white/15"
+          onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+        />
+        <div class="hidden w-7 h-7 rounded-lg shadow-sm shrink-0 bg-gradient-to-br from-orange-500 to-amber-500 text-white flex items-center justify-center border border-white/20" aria-label="PuzzleArt">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M20.5 11H19V7c0-1.1-.9-2-2-2h-4V3.5a2.5 2.5 0 0 0-5 0V5H4c-1.1 0-2 .9-2 2v3.8h1.5a2.7 2.7 0 0 1 0 5.4H2V20c0 1.1.9 2 2 2h3.8v-1.5a2.7 2.7 0 0 1 5.4 0V22H17c1.1 0 2-.9 2-2v-4h1.5a2.5 2.5 0 0 0 0-5z"/>
+          </svg>
+        </div>
+        <button id="backToMenuBtn" type="button" class="theme-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+          Menu
+        </button>
+        <div id="progressDisplay" class="theme-progress px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold tabular-nums">
+          0 / 16
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <!-- 5 swatch tema -->
+        <div class="theme-btn inline-flex items-center gap-1.5 px-2 py-1.5 rounded-xl border" title="Colore sfondo tavolo">
+          <button type="button" data-theme="notte" aria-label="Notte" title="Notte" class="theme-swatch w-5 h-5 rounded-full border border-white/30" style="background:#0f172a"></button>
+          <button type="button" data-theme="ardesia" aria-label="Ardesia" title="Ardesia" class="theme-swatch w-5 h-5 rounded-full border border-white/30" style="background:#334155"></button>
+          <button type="button" data-theme="tappetino" aria-label="Tappetino" title="Tappetino" class="theme-swatch w-5 h-5 rounded-full border border-white/30" style="background:#14532d"></button>
+          <button type="button" data-theme="sabbia" aria-label="Sabbia" title="Sabbia" class="theme-swatch w-5 h-5 rounded-full border border-slate-500/40" style="background:#d6c7b2"></button>
+          <button type="button" data-theme="chiaro" aria-label="Chiaro" title="Chiaro" class="theme-swatch w-5 h-5 rounded-full border border-slate-500/40" style="background:#f1f5f9"></button>
+        </div>
+        <button id="toggleGuideBtn" type="button" class="theme-btn toggle-btn px-2.5 py-2 rounded-xl border text-xs font-semibold active:scale-95">
+          <span class="toggle-dot" aria-hidden="true"></span>
+          Guida
+        </button>
+        <button id="toggleEdgesBtn" type="button" class="theme-btn toggle-btn px-2.5 py-2 rounded-xl border text-xs font-semibold active:scale-95">
+          <span class="toggle-dot" aria-hidden="true"></span>
+          Solo bordi
+        </button>
+        <button id="arrangeTrayBtn" type="button" class="theme-btn px-2.5 py-2 rounded-xl border text-xs font-semibold active:scale-95">
+          Riordina
+        </button>
+
+        <div class="theme-btn inline-flex items-center border rounded-xl overflow-hidden">
+          <button id="zoomOutBtn" type="button" class="theme-btn px-2.5 py-2 text-xs font-bold border-0">−</button>
+          <button id="zoomResetBtn" type="button" class="theme-btn px-2.5 py-2 text-xs font-bold border-x tabular-nums min-w-[48px]">100%</button>
+          <button id="zoomInBtn" type="button" class="theme-btn px-2.5 py-2 text-xs font-bold border-0">+</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Area Canvas -->
+    <main id="canvasContainer" class="relative flex-1 w-full overflow-hidden">
+      <canvas id="gameCanvas"></canvas>
+      <div id="toast" class="theme-toast pointer-events-none opacity-0 transition-opacity duration-300 absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full border text-xs sm:text-sm font-semibold shadow-xl whitespace-nowrap"></div>
+
+      <!-- Barra fluttuante quando si ammira il puzzle completato -->
+      <div id="admireBar" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 p-2 rounded-2xl theme-panel border shadow-2xl backdrop-blur animate-fade-up">
+        <button id="admireShowModalBtn" type="button" class="theme-btn px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold active:scale-95 transition">
+          Riepilogo
+        </button>
+        <button id="admirePlayAgainBtn" type="button" class="px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-xs sm:text-sm font-bold active:scale-95 transition">
+          Rigioca
+        </button>
+        <button id="admireNewPuzzleBtn" type="button" class="theme-btn px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold active:scale-95 transition">
+          Nuovo puzzle
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODALE VITTORIA ==================== -->
+  <div id="victoryModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="theme-panel w-full max-w-sm rounded-3xl border p-6 sm:p-8 text-center shadow-2xl animate-fade-up">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-lg">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+        </svg>
+      </div>
+      <h2 class="theme-text text-2xl sm:text-3xl font-extrabold">Complimenti!</h2>
+      <p class="theme-muted text-sm mt-1 mb-4">Hai completato il puzzle!</p>
+
+      <!-- Anteprima pulita del puzzle completato -->
+      <div class="theme-surface w-full rounded-2xl border p-2 mb-4 shadow-inner">
+        <img id="winPreviewImg" alt="Puzzle completato" class="w-full max-h-48 sm:max-h-56 object-contain rounded-xl mx-auto" />
+      </div>
+
+      <div class="theme-surface w-full rounded-2xl border py-3.5 px-5 mb-4">
+        <div class="theme-muted text-xs font-bold tracking-wider uppercase">PEZZI COMPLETATI</div>
+        <div id="winPiecesCount" class="text-3xl font-extrabold text-emerald-500 mt-1 tabular-nums">16</div>
+      </div>
+
+      <button id="admirePuzzleBtn" type="button" class="w-full mb-3 py-3 px-4 rounded-xl font-extrabold text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 shadow-lg active:scale-95 transition flex items-center justify-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        </svg>
+        Ammira il puzzle
+      </button>
+
+      <div class="grid grid-cols-2 gap-3 w-full">
+        <button id="playAgainBtn" type="button" class="w-full py-3 px-4 rounded-xl font-bold text-white bg-orange-500 hover:bg-orange-400 active:scale-95 transition">
+          Rigioca
+        </button>
+        <button id="newPuzzleBtn" type="button" class="theme-btn w-full py-3 px-4 rounded-xl font-bold border active:scale-95 transition">
+          Nuovo puzzle
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+       * TEMI SFONDO TAVOLO (salvati in localStorage)
+       * ===================================================================== */
+      const THEME_KEY = 'puzzleart_theme_v1';
+      const THEMES = {
+        notte: {
+          name: 'Notte',
+          workspaceBg: '#0f172a',
+          canvasBg: '#0f172a',
+          boardFill: '#1e293b',
+          boardBorder: 'rgba(248, 250, 252, 0.22)',
+          trayFill: 'rgba(30, 41, 59, 0.72)',
+          trayBorder: 'rgba(148, 163, 184, 0.26)',
+          gridLine: 'rgba(148, 163, 184, 0.18)',
+          light: false,
+          vars: {
+            '--bg': '#0f172a',
+            '--text': '#f8fafc',
+            '--text-muted': '#cbd5e1',
+            '--panel-bg': 'rgba(30, 41, 59, 0.85)',
+            '--panel-border': 'rgba(51, 65, 85, 0.75)',
+            '--surface-bg': 'rgba(15, 23, 42, 0.82)',
+            '--surface-border': 'rgba(51, 65, 85, 0.9)',
+            '--btn-bg': 'rgba(30, 41, 59, 0.92)',
+            '--btn-hover': 'rgba(51, 65, 85, 0.95)',
+            '--btn-text': '#f1f5f9',
+            '--btn-border': 'rgba(51, 65, 85, 0.85)',
+            '--toggle-active-bg': '#f8fafc',
+            '--toggle-active-text': '#0f172a',
+            '--toggle-active-border': '#ffffff',
+            '--toggle-dot-active': '#059669',
+            '--accent-bg': '#ea580c',
+            '--accent-bg-end': '#c2410c',
+            '--accent-border': '#fb923c',
+            '--chip-bg': 'rgba(15, 23, 42, 0.9)',
+            '--chip-text': '#e2e8f0',
+            '--header-bg': 'rgba(15, 23, 42, 0.94)',
+            '--progress-text': '#6ee7b7',
+            '--toast-bg': 'rgba(15, 23, 42, 0.92)',
+            '--toast-text': '#ffffff'
+          }
+        },
+        ardesia: {
+          name: 'Ardesia',
+          workspaceBg: '#334155',
+          canvasBg: '#334155',
+          boardFill: '#475569',
+          boardBorder: 'rgba(248, 250, 252, 0.28)',
+          trayFill: 'rgba(71, 85, 105, 0.78)',
+          trayBorder: 'rgba(226, 232, 240, 0.28)',
+          gridLine: 'rgba(226, 232, 240, 0.22)',
+          light: false,
+          vars: {
+            '--bg': '#334155',
+            '--text': '#f8fafc',
+            '--text-muted': '#e2e8f0',
+            '--panel-bg': 'rgba(51, 65, 85, 0.88)',
+            '--panel-border': 'rgba(148, 163, 184, 0.35)',
+            '--surface-bg': 'rgba(30, 41, 59, 0.68)',
+            '--surface-border': 'rgba(148, 163, 184, 0.35)',
+            '--btn-bg': 'rgba(51, 65, 85, 0.92)',
+            '--btn-hover': 'rgba(71, 85, 105, 0.95)',
+            '--btn-text': '#f8fafc',
+            '--btn-border': 'rgba(148, 163, 184, 0.4)',
+            '--toggle-active-bg': '#f8fafc',
+            '--toggle-active-text': '#0f172a',
+            '--toggle-active-border': '#ffffff',
+            '--toggle-dot-active': '#059669',
+            '--accent-bg': '#ea580c',
+            '--accent-bg-end': '#c2410c',
+            '--accent-border': '#fb923c',
+            '--chip-bg': 'rgba(30, 41, 59, 0.78)',
+            '--chip-text': '#f1f5f9',
+            '--header-bg': 'rgba(30, 41, 59, 0.9)',
+            '--progress-text': '#6ee7b7',
+            '--toast-bg': 'rgba(15, 23, 42, 0.92)',
+            '--toast-text': '#ffffff'
+          }
+        },
+        tappetino: {
+          name: 'Tappetino',
+          workspaceBg: '#14532d',
+          canvasBg: '#14532d',
+          boardFill: '#166534',
+          boardBorder: 'rgba(220, 252, 231, 0.28)',
+          trayFill: 'rgba(22, 101, 52, 0.76)',
+          trayBorder: 'rgba(187, 247, 208, 0.26)',
+          gridLine: 'rgba(187, 247, 208, 0.2)',
+          light: false,
+          vars: {
+            '--bg': '#14532d',
+            '--text': '#f0fdf4',
+            '--text-muted': '#bbf7d0',
+            '--panel-bg': 'rgba(20, 83, 45, 0.88)',
+            '--panel-border': 'rgba(134, 239, 172, 0.28)',
+            '--surface-bg': 'rgba(5, 46, 22, 0.7)',
+            '--surface-border': 'rgba(134, 239, 172, 0.3)',
+            '--btn-bg': 'rgba(22, 101, 52, 0.92)',
+            '--btn-hover': 'rgba(21, 128, 61, 0.95)',
+            '--btn-text': '#f0fdf4',
+            '--btn-border': 'rgba(134, 239, 172, 0.35)',
+            '--toggle-active-bg': '#f8fafc',
+            '--toggle-active-text': '#0f172a',
+            '--toggle-active-border': '#ffffff',
+            '--toggle-dot-active': '#059669',
+            '--accent-bg': '#ea580c',
+            '--accent-bg-end': '#c2410c',
+            '--accent-border': '#fb923c',
+            '--chip-bg': 'rgba(5, 46, 22, 0.82)',
+            '--chip-text': '#dcfce7',
+            '--header-bg': 'rgba(5, 46, 22, 0.9)',
+            '--progress-text': '#86efac',
+            '--toast-bg': 'rgba(5, 46, 22, 0.95)',
+            '--toast-text': '#f0fdf4'
+          }
+        },
+        sabbia: {
+          name: 'Sabbia',
+          workspaceBg: '#d6c7b2',
+          canvasBg: '#d6c7b2',
+          boardFill: '#e8ddcd',
+          boardBorder: 'rgba(51, 65, 85, 0.3)',
+          trayFill: 'rgba(232, 221, 205, 0.85)',
+          trayBorder: 'rgba(71, 85, 105, 0.28)',
+          gridLine: 'rgba(51, 65, 85, 0.16)',
+          light: true,
+          vars: {
+            '--bg': '#d6c7b2',
+            '--text': '#1c1917',
+            '--text-muted': '#44403c',
+            '--panel-bg': 'rgba(245, 239, 230, 0.88)',
+            '--panel-border': 'rgba(120, 113, 108, 0.32)',
+            '--surface-bg': 'rgba(231, 220, 204, 0.82)',
+            '--surface-border': 'rgba(120, 113, 108, 0.35)',
+            '--btn-bg': 'rgba(245, 239, 230, 0.95)',
+            '--btn-hover': 'rgba(226, 213, 195, 0.98)',
+            '--btn-text': '#0f172a',
+            '--btn-border': '#94a3b8',
+            '--toggle-active-bg': '#1e293b',
+            '--toggle-active-text': '#ffffff',
+            '--toggle-active-border': '#0f172a',
+            '--toggle-dot-active': '#34d399',
+            '--accent-bg': '#c2410c',
+            '--accent-bg-end': '#9a3412',
+            '--accent-border': '#9a3412',
+            '--chip-bg': 'rgba(231, 220, 204, 0.95)',
+            '--chip-text': '#292524',
+            '--header-bg': 'rgba(245, 239, 230, 0.94)',
+            '--progress-text': '#047857',
+            '--toast-bg': 'rgba(28, 25, 23, 0.92)',
+            '--toast-text': '#fafaf9'
+          }
+        },
+        chiaro: {
+          name: 'Chiaro',
+          workspaceBg: '#f1f5f9',
+          canvasBg: '#f1f5f9',
+          boardFill: '#ffffff',
+          boardBorder: 'rgba(15, 23, 42, 0.2)',
+          trayFill: 'rgba(255, 255, 255, 0.9)',
+          trayBorder: 'rgba(15, 23, 42, 0.18)',
+          gridLine: 'rgba(15, 23, 42, 0.14)',
+          light: true,
+          vars: {
+            '--bg': '#f1f5f9',
+            '--text': '#0f172a',
+            '--text-muted': '#334155',
+            '--panel-bg': 'rgba(255, 255, 255, 0.92)',
+            '--panel-border': 'rgba(148, 163, 184, 0.45)',
+            '--surface-bg': 'rgba(241, 245, 249, 0.95)',
+            '--surface-border': 'rgba(148, 163, 184, 0.5)',
+            '--btn-bg': 'rgba(255, 255, 255, 0.98)',
+            '--btn-hover': 'rgba(226, 232, 240, 0.98)',
+            '--btn-text': '#0f172a',
+            '--btn-border': '#94a3b8',
+            '--toggle-active-bg': '#1e293b',
+            '--toggle-active-text': '#ffffff',
+            '--toggle-active-border': '#0f172a',
+            '--toggle-dot-active': '#34d399',
+            '--accent-bg': '#c2410c',
+            '--accent-bg-end': '#9a3412',
+            '--accent-border': '#9a3412',
+            '--chip-bg': 'rgba(226, 232, 240, 0.95)',
+            '--chip-text': '#0f172a',
+            '--header-bg': 'rgba(255, 255, 255, 0.94)',
+            '--progress-text': '#047857',
+            '--toast-bg': 'rgba(15, 23, 42, 0.92)',
+            '--toast-text': '#f8fafc'
+          }
+        }
+      };
+
+      let currentTheme = 'notte';
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme && THEMES[savedTheme]) currentTheme = savedTheme;
+      } catch (_) {}
+
+      /* =====================================================================
+       * RIFERIMENTI DOM
+       * ===================================================================== */
+      const menuScreen = document.getElementById('menuScreen');
+      const gameScreen = document.getElementById('gameScreen');
+      const headerSubtitle = document.getElementById('headerSubtitle');
+      const resumeCard = document.getElementById('resumeCard');
+      const resumeThumb = document.getElementById('resumeThumb');
+      const resumeStatsText = document.getElementById('resumeStatsText');
+      const resumeProgressBar = document.getElementById('resumeProgressBar');
+      const resumeBtn = document.getElementById('resumeBtn');
+      const deleteSaveBtn = document.getElementById('deleteSaveBtn');
+
+      const galleryGrid = document.getElementById('galleryGrid');
+      const imageUpload = document.getElementById('imageUpload');
+      const webSearchForm = document.getElementById('webSearchForm');
+      const webSearchInput = document.getElementById('webSearchInput');
+      const webSearchStatus = document.getElementById('webSearchStatus');
+      const webResultsGrid = document.getElementById('webResultsGrid');
+
+      const selectedPreviewImg = document.getElementById('selectedPreviewImg');
+      const selectedPreviewName = document.getElementById('selectedPreviewName');
+      const difficultyGrid = document.getElementById('difficultyGrid');
+      const startGameBtn = document.getElementById('startGameBtn');
+
+      const backToMenuBtn = document.getElementById('backToMenuBtn');
+      const progressDisplay = document.getElementById('progressDisplay');
+      const toggleGuideBtn = document.getElementById('toggleGuideBtn');
+      const toggleEdgesBtn = document.getElementById('toggleEdgesBtn');
+      const arrangeTrayBtn = document.getElementById('arrangeTrayBtn');
+      const zoomOutBtn = document.getElementById('zoomOutBtn');
+      const zoomResetBtn = document.getElementById('zoomResetBtn');
+      const zoomInBtn = document.getElementById('zoomInBtn');
+
+      const canvasContainer = document.getElementById('canvasContainer');
+      const gameCanvas = document.getElementById('gameCanvas');
+      const ctx = gameCanvas.getContext('2d');
+      const confettiCanvas = document.getElementById('confettiCanvas');
+      const cCtx = confettiCanvas.getContext('2d');
+      const toast = document.getElementById('toast');
+
+      const victoryModal = document.getElementById('victoryModal');
+      const winPreviewImg = document.getElementById('winPreviewImg');
+      const winPiecesCount = document.getElementById('winPiecesCount');
+      const admirePuzzleBtn = document.getElementById('admirePuzzleBtn');
+      const admireBar = document.getElementById('admireBar');
+      const admireShowModalBtn = document.getElementById('admireShowModalBtn');
+      const admirePlayAgainBtn = document.getElementById('admirePlayAgainBtn');
+      const admireNewPuzzleBtn = document.getElementById('admireNewPuzzleBtn');
+      const playAgainBtn = document.getElementById('playAgainBtn');
+      const newPuzzleBtn = document.getElementById('newPuzzleBtn');
+
+      function applyTheme(id) {
+        if (!THEMES[id]) return;
+        currentTheme = id;
+        const t = THEMES[id];
+        const root = document.documentElement;
+        if (t.vars) {
+          Object.entries(t.vars).forEach(([k, v]) => root.style.setProperty(k, v));
+        }
+        document.body.style.backgroundColor = t.workspaceBg;
+        canvasContainer.style.backgroundColor = t.canvasBg;
+        document.querySelectorAll('.theme-swatch').forEach((btn) => {
+          btn.classList.toggle('selected', btn.dataset.theme === id);
+        });
+        try { localStorage.setItem(THEME_KEY, id); } catch (_) {}
+        needsRender = true;
+      }
+
+      document.querySelectorAll('.theme-swatch').forEach((btn) => {
+        btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+      });
+
+      /* =====================================================================
+       * INDEXEDDB - SALVATAGGIO AUTOMATICO
+       * ===================================================================== */
+      const DB_NAME = 'PuzzleArtDB_Clean';
+      const STORE_NAME = 'saves';
+      const SAVE_KEY = 'activePuzzle';
+
+      function openDB() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveGame(data) {
+        try {
+          const db = await openDB();
+          return new Promise((resolve) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).put(data, SAVE_KEY);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          });
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function loadGame() {
+        try {
+          const db = await openDB();
+          return new Promise((resolve) => {
+            const tx = db.transaction(STORE_NAME, 'readonly');
+            const req = tx.objectStore(STORE_NAME).get(SAVE_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function clearGame() {
+        try {
+          const db = await openDB();
+          return new Promise((resolve) => {
+            const tx = db.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).delete(SAVE_KEY);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          });
+        } catch (_) {
+          return false;
+        }
+      }
+
+      /* =====================================================================
+       * AUDIO (Web Audio API)
+       * ===================================================================== */
+      let audioCtx = null;
+      function playSnapSound() {
+        try {
+          if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(840, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        } catch (_) {}
+      }
+
+      function playWinSound() {
+        try {
+          if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const now = audioCtx.currentTime + i * 0.1;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.42);
+          });
+        } catch (_) {}
+      }
+
+      /* =====================================================================
+       * GALLERIA PROCEDURALE OFFLINE (6 OPERE)
+       * ===================================================================== */
+      function makeArt(drawFn, size = 900) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        drawFn(c.getContext('2d'), size);
+        return c.toDataURL('image/jpeg', 0.88);
+      }
+
+      const PRESETS = [
+        {
+          title: 'Mongolfiere',
+          draw: (c, s) => {
+            const g = c.createLinearGradient(0, 0, 0, s);
+            g.addColorStop(0, '#1e1b4b'); g.addColorStop(0.45, '#7e22ce'); g.addColorStop(0.75, '#f97316'); g.addColorStop(1, '#fde047');
+            c.fillStyle = g; c.fillRect(0, 0, s, s);
+            c.fillStyle = '#2e1065';
+            c.beginPath(); c.moveTo(0, s * 0.85); c.quadraticCurveTo(s * 0.3, s * 0.72, s * 0.6, s * 0.84);
+            c.quadraticCurveTo(s * 0.85, s * 0.75, s, s * 0.82); c.lineTo(s, s); c.lineTo(0, s); c.closePath(); c.fill();
+            const balloon = (x, y, r, c1, c2, c3) => {
+              c.fillStyle = '#78350f'; c.fillRect(x - r * 0.2, y + r * 1.25, r * 0.4, r * 0.25);
+              c.fillStyle = c1; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+              c.fillStyle = c2; c.beginPath(); c.ellipse(x, y, r * 0.5, r, 0, 0, Math.PI * 2); c.fill();
+              c.fillStyle = c3; c.beginPath(); c.ellipse(x, y, r * 0.18, r, 0, 0, Math.PI * 2); c.fill();
+            };
+            balloon(s * 0.3, s * 0.35, s * 0.14, '#ef4444', '#facc15', '#ffffff');
+            balloon(s * 0.72, s * 0.26, s * 0.11, '#06b6d4', '#f43f5e', '#fef08a');
+            balloon(s * 0.55, s * 0.58, s * 0.08, '#10b981', '#fde047', '#ec4899');
+          }
+        },
+        {
+          title: 'Paesaggio Alpino',
+          draw: (c, s) => {
+            const g = c.createLinearGradient(0, 0, 0, s * 0.65);
+            g.addColorStop(0, '#1e3a8a'); g.addColorStop(0.55, '#fb7185'); g.addColorStop(1, '#fde047');
+            c.fillStyle = g; c.fillRect(0, 0, s, s);
+            c.fillStyle = '#475569';
+            c.beginPath(); c.moveTo(0, s * 0.7); c.lineTo(s * 0.22, s * 0.34); c.lineTo(s * 0.46, s * 0.58);
+            c.lineTo(s * 0.68, s * 0.28); c.lineTo(s, s * 0.58); c.lineTo(s, s); c.lineTo(0, s); c.closePath(); c.fill();
+            c.fillStyle = '#f8fafc';
+            c.beginPath(); c.moveTo(s * 0.68, s * 0.28); c.lineTo(s * 0.58, s * 0.42); c.lineTo(s * 0.68, s * 0.38); c.lineTo(s * 0.77, s * 0.43); c.closePath(); c.fill();
+            const lake = c.createLinearGradient(0, s * 0.68, 0, s);
+            lake.addColorStop(0, '#38bdf8'); lake.addColorStop(1, '#0f172a');
+            c.fillStyle = lake; c.fillRect(0, s * 0.68, s, s * 0.32);
+          }
+        },
+        {
+          title: "Tramonto sull'Oceano",
+          draw: (c, s) => {
+            const g = c.createLinearGradient(0, 0, 0, s * 0.58);
+            g.addColorStop(0, '#0f172a'); g.addColorStop(0.45, '#be123c'); g.addColorStop(0.8, '#f97316'); g.addColorStop(1, '#fde047');
+            c.fillStyle = g; c.fillRect(0, 0, s, s * 0.58);
+            c.fillStyle = '#fef08a'; c.beginPath(); c.arc(s * 0.5, s * 0.58, s * 0.14, Math.PI, 0); c.fill();
+            const sea = c.createLinearGradient(0, s * 0.58, 0, s);
+            sea.addColorStop(0, '#ea580c'); sea.addColorStop(0.5, '#0284c7'); sea.addColorStop(1, '#0c4a6e');
+            c.fillStyle = sea; c.fillRect(0, s * 0.58, s, s * 0.42);
+            for (let i = 0; i < 20; i++) {
+              const w = s * (0.28 - i * 0.008);
+              c.fillStyle = `rgba(254, 240, 138, ${0.65 - i * 0.025})`;
+              c.fillRect(s * 0.5 - w / 2, s * 0.6 + i * s * 0.018, w, s * 0.007);
+            }
+          }
+        },
+        {
+          title: 'Notte Stellata',
+          draw: (c, s) => {
+            const g = c.createRadialGradient(s * 0.7, s * 0.25, s * 0.05, s * 0.5, s * 0.5, s * 0.9);
+            g.addColorStop(0, '#312e81'); g.addColorStop(0.5, '#1e3a8a'); g.addColorStop(1, '#020617');
+            c.fillStyle = g; c.fillRect(0, 0, s, s);
+            for (let i = 0; i < 6; i++) {
+              c.strokeStyle = `rgba(96, 165, 250, ${0.22 + i * 0.04})`; c.lineWidth = s * 0.018;
+              c.beginPath(); c.arc(s * 0.35, s * 0.38, s * (0.06 + i * 0.045), 0, Math.PI * 1.65); c.stroke();
+            }
+            c.fillStyle = '#fde047'; c.beginPath(); c.arc(s * 0.78, s * 0.22, s * 0.085, 0, Math.PI * 2); c.fill();
+            for (let i = 0; i < 40; i++) {
+              c.fillStyle = i % 4 === 0 ? '#fef08a' : '#e0f2fe';
+              c.beginPath(); c.arc(((i * 197) % 94 + 3) * s * 0.01, ((i * 131) % 62 + 3) * s * 0.01, (i % 5 === 0 ? 0.01 : 0.004) * s, 0, Math.PI * 2); c.fill();
+            }
+            c.fillStyle = '#020617'; c.fillRect(0, s * 0.82, s, s * 0.18);
+          }
+        },
+        {
+          title: 'Geometria Astratta',
+          draw: (c, s) => {
+            const cols = ['#f97316', '#facc15', '#10b981', '#0ea5e9', '#a855f7', '#ec4899'];
+            const step = s / 4;
+            for (let r = 0; r < 4; r++) {
+              for (let col = 0; col < 4; col++) {
+                c.fillStyle = cols[(r * 3 + col) % cols.length];
+                c.fillRect(col * step, r * step, step, step);
+                c.fillStyle = cols[(r * 2 + col + 2) % cols.length];
+                c.beginPath(); c.arc(col * step + step / 2, r * step + step / 2, step * 0.38, 0, Math.PI * 2); c.fill();
+                c.fillStyle = 'rgba(255,255,255,0.8)';
+                c.beginPath(); c.arc(col * step + step / 2, r * step + step / 2, step * 0.14, 0, Math.PI * 2); c.fill();
+              }
+            }
+          }
+        },
+        {
+          title: 'Foresta Incantata',
+          draw: (c, s) => {
+            const g = c.createLinearGradient(0, 0, 0, s);
+            g.addColorStop(0, '#064e3b'); g.addColorStop(0.55, '#10b981'); g.addColorStop(1, '#022c22');
+            c.fillStyle = g; c.fillRect(0, 0, s, s);
+            const xs = [0.12, 0.28, 0.45, 0.62, 0.78, 0.9];
+            xs.forEach((tx, idx) => {
+              c.fillStyle = '#052e16'; c.fillRect(s * tx - s * 0.02, s * 0.2, s * 0.04, s * 0.8);
+              c.fillStyle = idx % 2 === 0 ? '#34d399' : '#a7f3d0';
+              c.beginPath(); c.arc(s * tx, s * (0.28 + (idx % 2) * 0.08), s * 0.13, 0, Math.PI * 2); c.fill();
+            });
+            for (let i = 0; i < 24; i++) {
+              c.fillStyle = 'rgba(254, 240, 138, 0.75)';
+              c.beginPath(); c.arc(((i * 173) % 90 + 5) * s * 0.01, ((i * 109) % 80 + 10) * s * 0.01, s * 0.008, 0, Math.PI * 2); c.fill();
+            }
+          }
+        }
+      ];
+
+      /* =====================================================================
+       * STATO GLOBALE
+       * ===================================================================== */
+      let selectedImageDataURL = '';
+      let selectedCols = 4;
+      let selectedRows = 4;
+
+      let sourceCanvas = null;
+      let currentImageDataURL = '';
+      let cols = 4;
+      let rows = 4;
+      let pieces = [];
+      let boardRect = { x: 40, y: 40, w: 640, h: 640 };
+      let trayRect = { x: 720, y: 40, w: 540, h: 640 };
+      let pieceW = 160;
+      let pieceH = 160;
+      let spritePad = 24;
+
+      let camera = { x: 0, y: 0, zoom: 1 };
+      const MIN_ZOOM = 0.45;
+      const MAX_ZOOM = 3.2;
+
+      const activePointers = new Map();
+      let draggingPiece = null;
+      let dragOffset = { x: 0, y: 0 };
+      let isPanning = false;
+      let panStart = { x: 0, y: 0, camX: 0, camY: 0 };
+      let pinchStart = null;
+
+      let showGuide = false;
+      let onlyEdges = false;
+      let gameWon = false;
+      let winRevealStart = 0;
+      let needsRender = true;
+      let snapGlows = [];
+      let rafId = null;
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 1800);
+      }
+
+      function normalizeImage(img, target = 1024) {
+        const c = document.createElement('canvas');
+        c.width = target;
+        c.height = target;
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const side = Math.min(iw, ih);
+        c.getContext('2d').drawImage(img, (iw - side) / 2, (ih - side) / 2, side, side, 0, 0, target, target);
+        return c.toDataURL('image/jpeg', 0.88);
+      }
+
+      function setSelectedImage(dataURL, name) {
+        selectedImageDataURL = dataURL;
+        selectedPreviewImg.src = dataURL;
+        selectedPreviewName.textContent = name;
+      }
+
+      function initGallery() {
+        galleryGrid.innerHTML = '';
+        PRESETS.forEach((p, idx) => {
+          const url = makeArt(p.draw);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `gallery-thumb relative rounded-2xl overflow-hidden h-24 w-full bg-slate-900 ${idx === 0 ? 'selected' : ''}`;
+          btn.innerHTML = `<img src="${url}" alt="${p.title}" class="w-full h-full object-cover" /><div class="absolute inset-x-0 bottom-0 px-1.5 py-1 bg-gradient-to-t from-black/85 to-transparent text-white text-[10px] font-semibold truncate">${p.title}</div>`;
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.gallery-thumb, .web-thumb').forEach((el) => el.classList.remove('selected'));
+            btn.classList.add('selected');
+            setSelectedImage(url, p.title);
+          });
+          galleryGrid.appendChild(btn);
+          if (idx === 0) setSelectedImage(url, p.title);
+        });
+      }
+
+      /* Tabs */
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+          document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
+        });
+      });
+
+      /* Upload Foto */
+      imageUpload.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            document.querySelectorAll('.gallery-thumb, .web-thumb').forEach((el) => el.classList.remove('selected'));
+            setSelectedImage(normalizeImage(img), file.name);
+            showToast('Foto caricata!');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      /* Ricerca Online (Wikimedia Commons CORS API) */
+      async function searchOnline(query) {
+        if (!query.trim()) return;
+        webSearchStatus.classList.remove('hidden');
+        webSearchStatus.textContent = `Ricerca in corso per "${query}"…`;
+        webResultsGrid.innerHTML = '';
+
+        try {
+          const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|mime&iiurlwidth=640&format=json&origin=*`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('Rete non disponibile');
+          const data = await res.json();
+          const pages = data.query && data.query.pages ? Object.values(data.query.pages) : [];
+          const items = pages
+            .map((p) => {
+              const info = p.imageinfo && p.imageinfo[0];
+              if (!info || !info.mime || !info.mime.startsWith('image/') || info.mime === 'image/svg+xml') return null;
+              return { title: (p.title || 'Foto').replace(/^File:/i, ''), url: info.thumburl || info.url };
+            })
+            .filter(Boolean);
+
+          if (items.length === 0) {
+            webSearchStatus.textContent = `Nessuna immagine trovata per "${query}". Prova un altro termine.`;
+            return;
+          }
+          webSearchStatus.textContent = `Trovate ${items.length} immagini. Tocca per selezionarne una:`;
+          items.forEach((item) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'web-thumb relative rounded-2xl overflow-hidden h-24 w-full bg-slate-900 border border-slate-700';
+            btn.innerHTML = `<img src="${item.url}" alt="${item.title}" loading="lazy" class="w-full h-full object-cover" />`;
+            btn.addEventListener('click', () => {
+              const img = new Image();
+              img.crossOrigin = 'anonymous';
+              img.onload = () => {
+                try {
+                  document.querySelectorAll('.gallery-thumb, .web-thumb').forEach((el) => el.classList.remove('selected'));
+                  btn.classList.add('selected');
+                  setSelectedImage(normalizeImage(img), item.title);
+                  webSearchStatus.textContent = `Immagine "${item.title}" pronta!`;
+                } catch (_) {
+                  webSearchStatus.textContent = 'Immagine protetta da CORS. Scegline un\'altra o usa Carica foto.';
+                }
+              };
+              img.onerror = () => {
+                webSearchStatus.textContent = 'Impossibile scaricare questa immagine. Scegline un\'altra.';
+              };
+              img.src = item.url;
+            });
+            webResultsGrid.appendChild(btn);
+          });
+        } catch (_) {
+          webSearchStatus.textContent = 'Connessione non disponibile o ricerca bloccata. Puoi usare la Galleria offline o Carica foto.';
+        }
+      }
+
+      webSearchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        searchOnline(webSearchInput.value);
+      });
+
+      document.querySelectorAll('.quick-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          webSearchInput.value = chip.dataset.label;
+          searchOnline(chip.dataset.query);
+        });
+      });
+
+      /* Difficoltà */
+      difficultyGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.diff-btn');
+        if (!btn) return;
+        selectedCols = parseInt(btn.dataset.cols, 10);
+        selectedRows = parseInt(btn.dataset.rows, 10);
+        document.querySelectorAll('.diff-btn').forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+
+      /* =====================================================================
+       * CURVE DI BÉZIER & PRE-RENDERING PEZZI AD ALTA DEFINIZIONE
+       * ===================================================================== */
+      function tracePiece(c, x, y, w, h, top, right, bottom, left) {
+        const tx = w * 0.23, ty = h * 0.23;
+        const nx = w * 0.11, ny = h * 0.11;
+        const hx = w * 0.185, hy = h * 0.185;
+        const sx = w * 0.26, sy = h * 0.26;
+        c.beginPath();
+        c.moveTo(x, y);
+        if (top === 0) c.lineTo(x + w, y);
+        else {
+          const d = -top;
+          c.lineTo(x + w * 0.5 - sx, y);
+          c.bezierCurveTo(x + w * 0.5 - sx * 0.45, y, x + w * 0.5 - nx, y + d * ty * 0.12, x + w * 0.5 - nx, y + d * ty * 0.36);
+          c.bezierCurveTo(x + w * 0.5 - hx, y + d * ty * 0.58, x + w * 0.5 - hx, y + d * ty, x + w * 0.5, y + d * ty);
+          c.bezierCurveTo(x + w * 0.5 + hx, y + d * ty, x + w * 0.5 + hx, y + d * ty * 0.58, x + w * 0.5 + nx, y + d * ty * 0.36);
+          c.bezierCurveTo(x + w * 0.5 + nx, y + d * ty * 0.12, x + w * 0.5 + sx * 0.45, y, x + w * 0.5 + sx, y);
+          c.lineTo(x + w, y);
+        }
+        if (right === 0) c.lineTo(x + w, y + h);
+        else {
+          const d = right;
+          c.lineTo(x + w, y + h * 0.5 - sy);
+          c.bezierCurveTo(x + w, y + h * 0.5 - sy * 0.45, x + w + d * tx * 0.12, y + h * 0.5 - ny, x + w + d * tx * 0.36, y + h * 0.5 - ny);
+          c.bezierCurveTo(x + w + d * tx * 0.58, y + h * 0.5 - hy, x + w + d * tx, y + h * 0.5 - hy, x + w + d * tx, y + h * 0.5);
+          c.bezierCurveTo(x + w + d * tx, y + h * 0.5 + hy, x + w + d * tx * 0.58, y + h * 0.5 + hy, x + w + d * tx * 0.36, y + h * 0.5 + ny);
+          c.bezierCurveTo(x + w + d * tx * 0.12, y + h * 0.5 + ny, x + w, y + h * 0.5 + sy * 0.45, x + w, y + h * 0.5 + sy);
+          c.lineTo(x + w, y + h);
+        }
+        if (bottom === 0) c.lineTo(x, y + h);
+        else {
+          const d = bottom;
+          c.lineTo(x + w * 0.5 + sx, y + h);
+          c.bezierCurveTo(x + w * 0.5 + sx * 0.45, y + h, x + w * 0.5 + nx, y + h + d * ty * 0.12, x + w * 0.5 + nx, y + h + d * ty * 0.36);
+          c.bezierCurveTo(x + w * 0.5 + hx, y + h + d * ty * 0.58, x + w * 0.5 + hx, y + h + d * ty, x + w * 0.5, y + h + d * ty);
+          c.bezierCurveTo(x + w * 0.5 - hx, y + h + d * ty, x + w * 0.5 - hx, y + h + d * ty * 0.58, x + w * 0.5 - nx, y + h + d * ty * 0.36);
+          c.bezierCurveTo(x + w * 0.5 - nx, y + h + d * ty * 0.12, x + w * 0.5 - sx * 0.45, y + h, x + w * 0.5 - sx, y + h);
+          c.lineTo(x, y + h);
+        }
+        if (left === 0) c.lineTo(x, y);
+        else {
+          const d = -left;
+          c.lineTo(x, y + h * 0.5 + sy);
+          c.bezierCurveTo(x, y + h * 0.5 + sy * 0.45, x + d * tx * 0.12, y + h * 0.5 + ny, x + d * tx * 0.36, y + h * 0.5 + ny);
+          c.bezierCurveTo(x + d * tx * 0.58, y + h * 0.5 + hy, x + d * tx, y + h * 0.5 + hy, x + d * tx, y + h * 0.5);
+          c.bezierCurveTo(x + d * tx, y + h * 0.5 - hy, x + d * tx * 0.58, y + h * 0.5 - hy, x + d * tx * 0.36, y + h * 0.5 - ny);
+          c.bezierCurveTo(x + d * tx * 0.12, y + h * 0.5 - ny, x, y + h * 0.5 - sy * 0.45, x, y + h * 0.5 - sy);
+          c.lineTo(x, y);
+        }
+        c.closePath();
+      }
+
+      function bakeSprites() {
+        const srcW = sourceCanvas.width / cols;
+        const srcH = sourceCanvas.height / rows;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        spritePad = Math.ceil(Math.max(pieceW, pieceH) * 0.28);
+        const padX = spritePad / pieceW;
+        const padY = spritePad / pieceH;
+        const lw = pieceW + spritePad * 2;
+        const lh = pieceH + spritePad * 2;
+
+        pieces.forEach((p) => {
+          const spr = document.createElement('canvas');
+          spr.width = Math.ceil(lw * dpr);
+          spr.height = Math.ceil(lh * dpr);
+          const s = spr.getContext('2d');
+          s.scale(dpr, dpr);
+          s.imageSmoothingEnabled = true;
+          s.imageSmoothingQuality = 'high';
+
+          tracePiece(s, spritePad, spritePad, pieceW, pieceH, p.top, p.right, p.bottom, p.left);
+          s.save();
+          s.clip();
+          s.drawImage(sourceCanvas, (p.col - padX) * srcW, (p.row - padY) * srcH, srcW * (1 + padX * 2), srcH * (1 + padY * 2), 0, 0, lw, lh);
+
+          // Ombra interna (basso-destra)
+          s.save();
+          s.translate(-1.2, -1.2);
+          tracePiece(s, spritePad, spritePad, pieceW, pieceH, p.top, p.right, p.bottom, p.left);
+          s.strokeStyle = 'rgba(15, 23, 42, 0.42)';
+          s.lineWidth = Math.max(1.3, Math.min(3, pieceW * 0.038));
+          s.stroke();
+          s.restore();
+
+          // Luce interna (alto-sinistra)
+          s.save();
+          s.translate(1.1, 1.1);
+          tracePiece(s, spritePad, spritePad, pieceW, pieceH, p.top, p.right, p.bottom, p.left);
+          s.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+          s.lineWidth = Math.max(1, Math.min(2.2, pieceW * 0.026));
+          s.stroke();
+          s.restore();
+          s.restore();
+
+          // Bordo esterno cartoncino
+          tracePiece(s, spritePad, spritePad, pieceW, pieceH, p.top, p.right, p.bottom, p.left);
+          s.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+          s.lineWidth = Math.max(0.75, Math.min(1.3, pieceW * 0.015));
+          s.stroke();
+
+          p.sprite = spr;
+          p.lw = lw;
+          p.lh = lh;
+          p.isEdge = p.row === 0 || p.row === rows - 1 || p.col === 0 || p.col === cols - 1;
+        });
+      }
+
+      /* =====================================================================
+       * RENDERING, CAMERA & INTERAZIONE TOUCH/MOUSE
+       * ===================================================================== */
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      function resizeCanvas() {
+        const rect = canvasContainer.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        gameCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        gameCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        needsRender = true;
+      }
+
+      function fitCamera() {
+        const W = canvasContainer.clientWidth || window.innerWidth;
+        const H = canvasContainer.clientHeight || window.innerHeight - 60;
+        if (gameWon) {
+          // Centra e ingrandisce il puzzle completato a schermo intero (senza vassoio)
+          const usableH = Math.max(200, H - 72);
+          camera.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.min(W / boardRect.w, usableH / boardRect.h) * 0.85));
+          camera.x = (W - boardRect.w * camera.zoom) / 2 - boardRect.x * camera.zoom;
+          camera.y = (usableH - boardRect.h * camera.zoom) / 2 - boardRect.y * camera.zoom + 8;
+        } else {
+          const worldW = trayRect.x + trayRect.w + 40;
+          const worldH = boardRect.y + boardRect.h + 40;
+          camera.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.min(W / worldW, H / worldH) * 0.96));
+          camera.x = (W - worldW * camera.zoom) / 2;
+          camera.y = (H - worldH * camera.zoom) / 2;
+        }
+        zoomResetBtn.textContent = `${Math.round(camera.zoom * 100)}%`;
+        needsRender = true;
+      }
+
+      function toWorld(sx, sy) {
+        return { x: (sx - camera.x) / camera.zoom, y: (sy - camera.y) / camera.zoom };
+      }
+
+      function render() {
+        const now = performance.now();
+        if (snapGlows.length > 0) {
+          snapGlows = snapGlows.filter((g) => now - g.t < 480);
+          needsRender = true;
+        }
+        if (needsRender && sourceCanvas) {
+          needsRender = false;
+          const t = THEMES[currentTheme] || THEMES.notte;
+          const W = canvasContainer.clientWidth;
+          const H = canvasContainer.clientHeight;
+          ctx.clearRect(0, 0, W, H);
+          ctx.save();
+          ctx.translate(camera.x, camera.y);
+          ctx.scale(camera.zoom, camera.zoom);
+
+          // Vassoio (nascosto quando il puzzle è completato)
+          if (!gameWon) {
+            ctx.fillStyle = t.trayFill;
+            ctx.strokeStyle = t.trayBorder;
+            ctx.lineWidth = 2;
+            roundRect(ctx, trayRect.x, trayRect.y, trayRect.w, trayRect.h, 24);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          // Tavola
+          ctx.fillStyle = t.boardFill;
+          ctx.strokeStyle = t.boardBorder;
+          ctx.lineWidth = 3;
+          roundRect(ctx, boardRect.x - 8, boardRect.y - 8, boardRect.w + 16, boardRect.h + 16, 18);
+          ctx.fill();
+          ctx.stroke();
+
+          // Guida
+          if (showGuide) {
+            ctx.save();
+            ctx.globalAlpha = 0.25;
+            ctx.drawImage(sourceCanvas, boardRect.x, boardRect.y, boardRect.w, boardRect.h);
+            ctx.restore();
+          }
+
+          // Griglia
+          ctx.strokeStyle = t.gridLine;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let c = 1; c < cols; c++) {
+            const x = boardRect.x + c * pieceW;
+            ctx.moveTo(x, boardRect.y);
+            ctx.lineTo(x, boardRect.y + boardRect.h);
+          }
+          for (let r = 1; r < rows; r++) {
+            const y = boardRect.y + r * pieceH;
+            ctx.moveTo(boardRect.x, y);
+            ctx.lineTo(boardRect.x + boardRect.w, y);
+          }
+          ctx.stroke();
+
+          // Pezzi incastrati
+          for (let i = 0; i < pieces.length; i++) {
+            const p = pieces[i];
+            if (p.locked && p.sprite) ctx.drawImage(p.sprite, p.x - spritePad, p.y - spritePad, p.lw, p.lh);
+          }
+
+          // Dissolvenza delle cuciture per mostrare il puzzle completato senza tagli
+          if (gameWon && winRevealStart > 0) {
+            const revealAlpha = Math.min(1, (now - winRevealStart) / 650);
+            ctx.save();
+            ctx.globalAlpha = revealAlpha;
+            ctx.drawImage(sourceCanvas, boardRect.x, boardRect.y, boardRect.w, boardRect.h);
+            ctx.restore();
+            if (revealAlpha < 1) needsRender = true;
+          }
+
+          // Bagliore di incastro
+          snapGlows.forEach((g) => {
+            const alpha = Math.sin(((now - g.t) / 480) * Math.PI) * 0.7;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, alpha);
+            ctx.shadowColor = '#34d399';
+            ctx.shadowBlur = 16;
+            tracePiece(ctx, g.p.x, g.p.y, pieceW, pieceH, g.p.top, g.p.right, g.p.bottom, g.p.left);
+            ctx.strokeStyle = '#a7f3d0';
+            ctx.lineWidth = Math.max(2, pieceW * 0.04);
+            ctx.stroke();
+            ctx.restore();
+          });
+
+          // Pezzi liberi
+          for (let i = 0; i < pieces.length; i++) {
+            const p = pieces[i];
+            if (p.locked || p === draggingPiece || !p.sprite) continue;
+            if (onlyEdges && !p.isEdge) continue;
+            ctx.drawImage(p.sprite, p.x - spritePad, p.y - spritePad, p.lw, p.lh);
+          }
+
+          // Pezzo trascinato
+          if (draggingPiece && draggingPiece.sprite) {
+            const p = draggingPiece;
+            ctx.save();
+            ctx.translate(p.x + pieceW / 2, p.y + pieceH / 2);
+            ctx.scale(1.04, 1.04);
+            ctx.shadowColor = 'rgba(0,0,0,0.52)';
+            ctx.shadowBlur = 20;
+            ctx.shadowOffsetY = 9;
+            ctx.drawImage(p.sprite, -pieceW / 2 - spritePad, -pieceH / 2 - spritePad, p.lw, p.lh);
+            ctx.restore();
+          }
+
+          ctx.restore();
+        }
+        rafId = requestAnimationFrame(render);
+      }
+
+      /* =====================================================================
+       * GENERAZIONE, SALVATAGGIO & PROGRESSO
+       * ===================================================================== */
+      function buildPieces() {
+        pieces = [];
+        const hE = Array.from({ length: rows }, () => Array(cols - 1).fill(0));
+        const vE = Array.from({ length: rows - 1 }, () => Array(cols).fill(0));
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols - 1; c++) hE[r][c] = Math.random() > 0.5 ? 1 : -1;
+        for (let r = 0; r < rows - 1; r++) for (let c = 0; c < cols; c++) vE[r][c] = Math.random() > 0.5 ? 1 : -1;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            pieces.push({
+              id: r * cols + c,
+              row: r,
+              col: c,
+              top: r === 0 ? 0 : -vE[r - 1][c],
+              bottom: r === rows - 1 ? 0 : vE[r][c],
+              left: c === 0 ? 0 : -hE[r][c - 1],
+              right: c === cols - 1 ? 0 : hE[r][c],
+              x: 0,
+              y: 0,
+              targetX: boardRect.x + c * pieceW,
+              targetY: boardRect.y + r * pieceH,
+              locked: false
+            });
+          }
+        }
+      }
+
+      function arrangeTray() {
+        const loose = pieces.filter((p) => !p.locked && (!onlyEdges || p.isEdge));
+        for (let i = loose.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [loose[i], loose[j]] = [loose[j], loose[i]];
+        }
+        const pad = 16;
+        const uw = trayRect.w - pad * 2;
+        const uh = trayRect.h - pad * 2;
+        const count = Math.max(1, loose.length);
+        const gc = Math.max(1, Math.round(Math.sqrt(count * (uw / uh))));
+        const gr = Math.ceil(count / gc);
+        const cw = uw / gc;
+        const ch = uh / gr;
+        loose.forEach((p, idx) => {
+          const r = Math.floor(idx / gc);
+          const c = idx % gc;
+          p.x = trayRect.x + pad + c * cw + (cw - pieceW) / 2;
+          p.y = trayRect.y + pad + r * ch + (ch - pieceH) / 2;
+        });
+        needsRender = true;
+        persistSave();
+      }
+
+      let saveTimer = null;
+      function persistSave(immediate = false) {
+        if (gameWon || !currentImageDataURL || pieces.length === 0) return;
+        const run = () => {
+          saveGame({
+            imageDataURL: currentImageDataURL,
+            cols,
+            rows,
+            pieces: pieces.map((p) => ({
+              id: p.id, row: p.row, col: p.col,
+              top: p.top, right: p.right, bottom: p.bottom, left: p.left,
+              x: p.x, y: p.y, locked: p.locked
+            }))
+          });
+        };
+        clearTimeout(saveTimer);
+        if (immediate) run();
+        else saveTimer = setTimeout(run, 150);
+      }
+
+      function updateProgress() {
+        const done = pieces.filter((p) => p.locked).length;
+        progressDisplay.textContent = `${done} / ${pieces.length}`;
+      }
+
+      async function refreshResumeCard() {
+        const saved = await loadGame();
+        if (!saved || !saved.pieces || saved.pieces.length === 0) {
+          resumeCard.classList.add('hidden');
+          return;
+        }
+        const total = saved.pieces.length;
+        const done = saved.pieces.filter((p) => p.locked).length;
+        const pct = Math.round((done / total) * 100);
+        resumeThumb.src = saved.imageDataURL;
+        resumeStatsText.textContent = `${pct}% · ${done}/${total} pezzi`;
+        resumeProgressBar.style.width = `${pct}%`;
+        resumeCard.classList.remove('hidden');
+      }
+
+      function launchConfetti() {
+        const W = (confettiCanvas.width = window.innerWidth);
+        const H = (confettiCanvas.height = window.innerHeight);
+        const colsArr = ['#f97316', '#facc15', '#10b981', '#0ea5e9', '#ec4899', '#a855f7'];
+        const parts = Array.from({ length: 130 }, () => ({
+          x: Math.random() * W, y: -20 - Math.random() * H * 0.3,
+          w: 6 + Math.random() * 7, h: 8 + Math.random() * 8,
+          vx: (Math.random() - 0.5) * 4, vy: 2.5 + Math.random() * 4.5,
+          rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.16,
+          col: colsArr[Math.floor(Math.random() * colsArr.length)], a: 1
+        }));
+        const start = performance.now();
+        function step(now) {
+          const dt = (now - start) / 1000;
+          cCtx.clearRect(0, 0, W, H);
+          let alive = 0;
+          parts.forEach((p) => {
+            p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+            if (dt > 2) p.a = Math.max(0, p.a - 0.02);
+            if (p.a > 0 && p.y < H + 30) alive++;
+            cCtx.save();
+            cCtx.globalAlpha = p.a;
+            cCtx.translate(p.x, p.y);
+            cCtx.rotate(p.rot);
+            cCtx.fillStyle = p.col;
+            cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            cCtx.restore();
+          });
+          if (alive > 0 && dt < 4.2) requestAnimationFrame(step);
+          else cCtx.clearRect(0, 0, W, H);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function checkWin() {
+        if (pieces.length > 0 && pieces.every((p) => p.locked)) {
+          gameWon = true;
+          winRevealStart = performance.now();
+          toggleGuideBtn.classList.add('hidden');
+          toggleEdgesBtn.classList.add('hidden');
+          arrangeTrayBtn.classList.add('hidden');
+          fitCamera();
+          needsRender = true;
+          clearGame();
+          playWinSound();
+          winPiecesCount.textContent = String(pieces.length);
+          winPreviewImg.src = currentImageDataURL;
+          launchConfetti();
+          setTimeout(() => {
+            admireBar.classList.add('hidden');
+            victoryModal.classList.remove('hidden');
+          }, 1150);
+        }
+      }
+
+      /* Pointer Events */
+      function hitPiece(wx, wy) {
+        for (let i = pieces.length - 1; i >= 0; i--) {
+          const p = pieces[i];
+          if (p.locked || (onlyEdges && !p.isEdge)) continue;
+          const m = Math.min(12, Math.max(pieceW, pieceH) * 0.14);
+          if (wx >= p.x - m && wx <= p.x + pieceW + m && wy >= p.y - m && wy <= p.y + pieceH + m) return p;
+        }
+        return null;
+      }
+
+      gameCanvas.addEventListener('pointerdown', (e) => {
+        gameCanvas.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2) {
+          draggingPiece = null;
+          isPanning = false;
+          const pts = Array.from(activePointers.values());
+          pinchStart = {
+            dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y),
+            zoom: camera.zoom,
+            mx: (pts[0].x + pts[1].x) / 2,
+            my: (pts[0].y + pts[1].y) / 2,
+            cx: camera.x,
+            cy: camera.y
+          };
+          return;
+        }
+
+        const rect = gameCanvas.getBoundingClientRect();
+        const w = toWorld(e.clientX - rect.left, e.clientY - rect.top);
+        const hit = gameWon ? null : hitPiece(w.x, w.y);
+        if (hit) {
+          pieces = pieces.filter((p) => p !== hit);
+          pieces.push(hit);
+          draggingPiece = hit;
+          dragOffset = { x: w.x - hit.x, y: w.y - hit.y };
+          gameCanvas.classList.add('dragging');
+          needsRender = true;
+        } else {
+          isPanning = true;
+          panStart = { x: e.clientX, y: e.clientY, cx: camera.x, cy: camera.y };
+          gameCanvas.classList.add('dragging');
+        }
+      });
+
+      gameCanvas.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2 && pinchStart) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const nz = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinchStart.zoom * (dist / pinchStart.dist)));
+          const rect = gameCanvas.getBoundingClientRect();
+          const mx = pinchStart.mx - rect.left;
+          const my = pinchStart.my - rect.top;
+          camera.x = mx - ((mx - pinchStart.cx) / pinchStart.zoom) * nz;
+          camera.y = my - ((my - pinchStart.cy) / pinchStart.zoom) * nz;
+          camera.zoom = nz;
+          zoomResetBtn.textContent = `${Math.round(nz * 100)}%`;
+          needsRender = true;
+          return;
+        }
+
+        if (draggingPiece) {
+          const rect = gameCanvas.getBoundingClientRect();
+          const w = toWorld(e.clientX - rect.left, e.clientY - rect.top);
+          draggingPiece.x = w.x - dragOffset.x;
+          draggingPiece.y = w.y - dragOffset.y;
+          needsRender = true;
+        } else if (isPanning) {
+          camera.x = panStart.cx + (e.clientX - panStart.x);
+          camera.y = panStart.cy + (e.clientY - panStart.y);
+          needsRender = true;
+        }
+      });
+
+      function endPointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) pinchStart = null;
+        if (draggingPiece) {
+          const p = draggingPiece;
+          draggingPiece = null;
+          gameCanvas.classList.remove('dragging');
+          const tol = Math.max(12, Math.min(pieceW, pieceH) * 0.36);
+          if (Math.abs(p.x - p.targetX) <= tol && Math.abs(p.y - p.targetY) <= tol) {
+            p.x = p.targetX;
+            p.y = p.targetY;
+            p.locked = true;
+            snapGlows.push({ p, t: performance.now() });
+            playSnapSound();
+            checkWin();
+          }
+          updateProgress();
+          persistSave();
+          needsRender = true;
+        } else if (isPanning && activePointers.size === 0) {
+          isPanning = false;
+          gameCanvas.classList.remove('dragging');
+        }
+      }
+
+      gameCanvas.addEventListener('pointerup', endPointer);
+      gameCanvas.addEventListener('pointercancel', endPointer);
+
+      gameCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const rect = gameCanvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        const nz = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, camera.zoom * (e.deltaY < 0 ? 1.12 : 0.89)));
+        camera.x = mx - ((mx - camera.x) / camera.zoom) * nz;
+        camera.y = my - ((my - camera.y) / camera.zoom) * nz;
+        camera.zoom = nz;
+        zoomResetBtn.textContent = `${Math.round(nz * 100)}%`;
+        needsRender = true;
+      }, { passive: false });
+
+      function zoomCenter(factor) {
+        const mx = canvasContainer.clientWidth / 2;
+        const my = canvasContainer.clientHeight / 2;
+        const nz = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, camera.zoom * factor));
+        camera.x = mx - ((mx - camera.x) / camera.zoom) * nz;
+        camera.y = my - ((my - camera.y) / camera.zoom) * nz;
+        camera.zoom = nz;
+        zoomResetBtn.textContent = `${Math.round(nz * 100)}%`;
+        needsRender = true;
+      }
+
+      /* Avvio / Ritorno */
+      function loadCanvasFromURL(url) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            c.width = img.width;
+            c.height = img.height;
+            c.getContext('2d').drawImage(img, 0, 0);
+            resolve(c);
+          };
+          img.onerror = reject;
+          img.src = url;
+        });
+      }
+
+      async function startGame(saved = null) {
+        if (saved) {
+          cols = saved.cols;
+          rows = saved.rows;
+          currentImageDataURL = saved.imageDataURL;
+        } else {
+          cols = selectedCols;
+          rows = selectedRows;
+          currentImageDataURL = selectedImageDataURL;
+        }
+        sourceCanvas = await loadCanvasFromURL(currentImageDataURL);
+        boardRect = { x: 40, y: 40, w: 640, h: 640 };
+        trayRect = { x: 720, y: 40, w: 540, h: 640 };
+        pieceW = boardRect.w / cols;
+        pieceH = boardRect.h / rows;
+
+        if (saved) {
+          pieces = saved.pieces.map((p) => ({
+            ...p,
+            targetX: boardRect.x + p.col * pieceW,
+            targetY: boardRect.y + p.row * pieceH
+          }));
+        } else {
+          buildPieces();
+        }
+        bakeSprites();
+
+        gameWon = false;
+        winRevealStart = 0;
+        showGuide = false;
+        onlyEdges = false;
+        snapGlows = [];
+        toggleGuideBtn.classList.remove('is-active', 'hidden');
+        toggleEdgesBtn.classList.remove('is-active', 'hidden');
+        arrangeTrayBtn.classList.remove('hidden');
+        victoryModal.classList.add('hidden');
+        admireBar.classList.add('hidden');
+        menuScreen.classList.add('hidden');
+        gameScreen.classList.remove('hidden');
+        gameScreen.classList.add('flex');
+
+        resizeCanvas();
+        fitCamera();
+        if (!saved) arrangeTray();
+        updateProgress();
+        needsRender = true;
+        cancelAnimationFrame(rafId);
+        render();
+      }
+
+      async function goMenu() {
+        persistSave(true);
+        cancelAnimationFrame(rafId);
+        victoryModal.classList.add('hidden');
+        admireBar.classList.add('hidden');
+        gameScreen.classList.add('hidden');
+        gameScreen.classList.remove('flex');
+        menuScreen.classList.remove('hidden');
+        await refreshResumeCard();
+      }
+
+      /* Listeners pulsanti */
+      startGameBtn.addEventListener('click', () => startGame(null));
+      resumeBtn.addEventListener('click', async () => {
+        const saved = await loadGame();
+        if (saved) startGame(saved);
+      });
+      deleteSaveBtn.addEventListener('click', async () => {
+        await clearGame();
+        resumeCard.classList.add('hidden');
+      });
+      backToMenuBtn.addEventListener('click', goMenu);
+      newPuzzleBtn.addEventListener('click', goMenu);
+      playAgainBtn.addEventListener('click', () => startGame(null));
+
+      admirePuzzleBtn.addEventListener('click', () => {
+        victoryModal.classList.add('hidden');
+        admireBar.classList.remove('hidden');
+        fitCamera();
+        needsRender = true;
+      });
+      admireShowModalBtn.addEventListener('click', () => {
+        admireBar.classList.add('hidden');
+        victoryModal.classList.remove('hidden');
+      });
+      admirePlayAgainBtn.addEventListener('click', () => startGame(null));
+      admireNewPuzzleBtn.addEventListener('click', goMenu);
+
+      toggleGuideBtn.addEventListener('click', () => {
+        showGuide = !showGuide;
+        toggleGuideBtn.classList.toggle('is-active', showGuide);
+        needsRender = true;
+        showToast(showGuide ? 'Guida attivata' : 'Guida disattivata');
+      });
+
+      toggleEdgesBtn.addEventListener('click', () => {
+        onlyEdges = !onlyEdges;
+        toggleEdgesBtn.classList.toggle('is-active', onlyEdges);
+        needsRender = true;
+        showToast(onlyEdges ? 'Mostro solo i bordi' : 'Mostro tutti i pezzi');
+      });
+
+      arrangeTrayBtn.addEventListener('click', () => {
+        arrangeTray();
+        showToast('Pezzi riordinati');
+      });
+
+      zoomInBtn.addEventListener('click', () => zoomCenter(1.2));
+      zoomOutBtn.addEventListener('click', () => zoomCenter(0.82));
+      zoomResetBtn.addEventListener('click', fitCamera);
+
+      window.addEventListener('resize', () => {
+        if (!gameScreen.classList.contains('hidden')) {
+          resizeCanvas();
+          needsRender = true;
+        }
+      });
+
+      window.addEventListener('load', () => {
+        applyTheme(currentTheme);
+        initGallery();
+        refreshResumeCard();
+      });
+    })();
+  </script>
+</body>
+</html>
